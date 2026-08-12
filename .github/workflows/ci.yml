@@ -1,0 +1,28 @@
+name: Docker Build CI
+
+# Запускать этот сценарий при каждом push в ветку main или master
+on:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    # Робот будет работать на свежем сервере Ubuntu от GitHub
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Скачать твой код из репозитория на этот сервер
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Подготовить инструменты Docker
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 3. Собрать образ Nginx (проверяем, что Dockerfile валидный)
+      - name: Build Nginx image
+        run: docker build -t final-nginx ./nginx
+
+      # 4. Собрать образ Backend
+      - name: Build Backend image
+        run: docker build -t final-backend ./backend
